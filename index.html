@@ -45,6 +45,29 @@
   .marque img { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
   .marque h1 { margin: 0; font-family: var(--titre); font-size: 21px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
   .marque .date { font-size: 14px; color: #C9CEE6; }
+  .marque > div { flex: 1; min-width: 0; }
+  .vendeur-btn {
+    display: flex; align-items: center; gap: 8px; border: 0; cursor: pointer; flex: none;
+    background: rgba(255,255,255,.12); color: #fff; border-radius: 99px; padding: 5px 12px 5px 5px; font-size: 15px; font-weight: 600;
+    max-width: 46vw;
+  }
+  .vendeur-btn .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--mangue); color: var(--encre); font-family: var(--titre); font-weight: 800; font-size: 14px; flex: none; }
+  .vendeur-btn .txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; min-width: 0; }
+  .vendeur-btn .txt small { font-size: 11.5px; font-weight: 500; color: #C9CEE6; }
+  .vendeur-btn .txt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vendeur-btn.vide .av { background: rgba(255,255,255,.25); color: #fff; }
+  .choix-vendeurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+  .choix-vendeurs button {
+    display: flex; align-items: center; gap: 10px; border: 2px solid var(--trait); background: #fff; border-radius: 16px;
+    padding: 10px 12px; font-size: 16px; font-weight: 700; cursor: pointer; color: var(--encre); text-align: left; min-height: 56px;
+  }
+  .choix-vendeurs button.actuel { border-color: var(--indigo); background: var(--indigo-pale); }
+  .choix-vendeurs .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: var(--titre); font-weight: 800; flex: none; }
+  .recap { background: var(--feuille-pale); border-radius: 16px; padding: 14px 16px; margin-top: 16px; }
+  .recap .t { font-size: 15px; color: #0E5C40; }
+  .recap b.m { display: block; font-family: var(--titre); font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--encre); margin: 2px 0; }
+  .ajout-ligne { display: flex; gap: 10px; margin-top: 12px; }
+  .ajout-ligne .btn { width: auto; flex: none; }
   main { max-width: 640px; margin: -46px auto 0; padding: 0 16px calc(110px + env(safe-area-inset-bottom)); position: relative; }
   .ecran { display: none; }
   .ecran.actif { display: block; }
@@ -197,6 +220,7 @@
   <div class="marque">
     <img src="icone.svg" alt="">
     <div><h1 id="titre-boutique">Caisse Facile</h1><div class="date" id="sous-titre"></div></div>
+    <button class="vendeur-btn" id="vendeur-btn" aria-label="Changer de vendeur"></button>
   </div>
 </header>
 
@@ -250,6 +274,8 @@
     <div id="b-choix-date" style="display:none;margin-bottom:14px"><input type="date" id="b-date" aria-label="Jour à afficher"></div>
     <h2 class="section">Ce qui s'est vendu</h2>
     <div class="bloc" id="b-par-article"></div>
+    <div id="b-vendeurs-zone"><h2 class="section">Par vendeur</h2>
+    <div class="bloc" id="b-vendeurs"></div></div>
     <h2 class="section">Pas vendu sur la période</h2>
     <div class="bloc" id="b-invendus"></div>
     <h2 class="section">À racheter</h2>
@@ -275,6 +301,11 @@
       <label for="p-seuil">Me prévenir quand il en reste</label>
       <input id="p-seuil" type="number" min="0" inputmode="numeric">
       <button class="btn clair" id="p-enregistrer" style="margin-top:16px">Enregistrer les réglages</button>
+    </div>
+    <h2 class="section">Vendeurs</h2>
+    <div class="bloc" style="padding:4px 16px 16px">
+      <div id="p-vendeurs"></div>
+      <div class="ajout-ligne"><input id="p-nouveau-vendeur" placeholder="Prénom du vendeur" aria-label="Prénom du vendeur" autocomplete="off"><button class="btn mangue" id="p-ajouter-vendeur">Ajouter</button></div>
     </div>
     <h2 class="section">Mouvements du stock</h2>
     <div class="bloc" id="p-entrees"></div>
@@ -323,7 +354,11 @@ function normaliser(d) {
     articles: Array.isArray(d.articles) ? d.articles : [],
     ventes: Array.isArray(d.ventes) ? d.ventes : [],
     entrees: Array.isArray(d.entrees) ? d.entrees : [],
-    derniereSauvegarde: d.derniereSauvegarde || null
+    derniereSauvegarde: d.derniereSauvegarde || null,
+    vendeurs: Array.isArray(d.vendeurs) ? d.vendeurs : [],
+    vendeurActuel: d.vendeurActuel || null,
+    priseDebut: d.priseDebut || null,
+    passations: Array.isArray(d.passations) ? d.passations : []
   };
 }
 function enregistrer() {
@@ -394,10 +429,63 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
 function tout() {
   $("#titre-boutique").textContent = D.nomBoutique;
   $("#sous-titre").textContent = majuscule(dateLongue(new Date()));
+  boutonVendeur();
   if (ecran === "vendre") ecranVendre();
   if (ecran === "articles") ecranArticles();
   if (ecran === "bilan") ecranBilan();
   if (ecran === "plus") ecranPlus();
+}
+
+/* ---------- VENDEURS ---------- */
+const vendeurDe = vid => D.vendeurs.find(v => v.id === vid);
+const vendeursActifs = () => D.vendeurs.filter(v => !v.archive);
+const pastilleVendeur = nom => `<span class="pastille-nom" style="background:${couleur(nom)};border-radius:50%" aria-hidden="true">${esc(initiales(nom))}</span>`;
+function ajouterVendeur(nom) {
+  nom = nom.trim(); if (!nom) return null;
+  const ex = vendeursActifs().find(v => sansAccent(v.nom) === sansAccent(nom));
+  if (ex) return ex;
+  const v = { id: nouvelId(), nom }; D.vendeurs.push(v); return v;
+}
+function recapPrise() {
+  const v = vendeurDe(D.vendeurActuel); if (!v || !D.priseDebut) return null;
+  const ventes = D.ventes.filter(x => !x.annulee && x.vendeurId === v.id && x.date >= D.priseDebut);
+  return { v, n: ventes.length, total: ventes.reduce((s, x) => s + x.total, 0) };
+}
+function prendreLaMain(v) {
+  const r = recapPrise();
+  if (r) D.passations.push({ id: nouvelId(), date: new Date().toISOString(), deId: r.v.id, deNom: r.v.nom, versId: v.id, versNom: v.nom, total: r.total, n: r.n, depuis: D.priseDebut });
+  D.vendeurActuel = v.id; D.priseDebut = new Date().toISOString();
+  enregistrer(); fermer(); tout(); toast(`${v.nom} vend maintenant`);
+}
+function boutonVendeur() {
+  const b = $("#vendeur-btn"), v = vendeurDe(D.vendeurActuel);
+  b.classList.toggle("vide", !v);
+  b.innerHTML = v
+    ? `<span class="av">${esc(initiales(v.nom))}</span><span class="txt"><small>Vendeur</small><span>${esc(v.nom)}</span></span>`
+    : `<span class="av">?</span><span class="txt"><small>Vendeur</small><span>Qui vend ?</span></span>`;
+}
+$("#vendeur-btn").addEventListener("click", fenetreVendeur);
+function fenetreVendeur() {
+  const r = recapPrise(), vs = vendeursActifs();
+  ouvrir(`
+    <h3>${r ? "Changer de vendeur" : "Qui vend en ce moment ?"}</h3>
+    ${r ? `<div class="recap"><div class="t">${esc(r.v.nom)} a encaissé depuis ${heure(D.priseDebut)}${jourCle(D.priseDebut) !== jourCle(new Date()) ? " le " + new Date(D.priseDebut).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""}</div><b class="m">${argent(r.total)}</b><div class="t">${pluriel(r.n, "vente")}. Vérifiez la caisse ensemble avant de changer.</div></div>` : ""}
+    <label>${vs.length ? "Choisis qui prend la main" : "Ajoute le premier vendeur"}</label>
+    <div class="choix-vendeurs">${vs.map(v => `<button data-vid="${v.id}" class="${v.id === D.vendeurActuel ? "actuel" : ""}"><span class="av" style="background:${couleur(v.nom)}">${esc(initiales(v.nom))}</span>${esc(v.nom)}</button>`).join("")}</div>
+    <div class="ajout-ligne"><input id="f-vendeur" placeholder="Nouveau vendeur : prénom" aria-label="Prénom du nouveau vendeur" autocomplete="off"><button class="btn mangue" id="f-ajout-vendeur">Ajouter</button></div>
+    <div class="rangee"><button class="btn clair" id="f-annuler" style="flex:1">Fermer</button></div>`, f => {
+    f.querySelectorAll("[data-vid]").forEach(b => b.addEventListener("click", () => {
+      const v = vendeurDe(b.dataset.vid);
+      if (v.id === D.vendeurActuel) { fermer(); return; }
+      prendreLaMain(v);
+    }));
+    f.querySelector("#f-ajout-vendeur").onclick = () => {
+      const v = ajouterVendeur(f.querySelector("#f-vendeur").value);
+      if (!v) { f.querySelector("#f-vendeur").focus(); return; }
+      prendreLaMain(v);
+    };
+    f.querySelector("#f-annuler").onclick = fermer;
+  });
 }
 
 /* ---------- VENDRE ---------- */
@@ -433,7 +521,7 @@ function ecranVendre() {
     <div class="ligne ${v.annulee ? "annulee" : ""}">
       ${pastille(v.nom)}
       <div class="g"><div class="nom">${esc(v.nom)}</div>
-        <div class="det">${heure(v.date)}, ${v.qte} × ${argent(v.prixUnit)}${v.annulee ? ", annulée" : ""}</div></div>
+        <div class="det">${heure(v.date)}, ${v.qte} × ${argent(v.prixUnit)}${v.vendeurNom ? ", " + esc(v.vendeurNom) : ""}${v.annulee ? ", annulée" : ""}</div></div>
       <div class="mt">${argent(v.total)}</div>
       ${v.annulee ? "" : `<button class="btn danger petit" data-annuler="${v.id}" aria-label="Annuler cette vente">Annuler</button>`}
     </div>`).join("") : `<div class="vide-msg">Touche un article pour noter ta première vente.</div>`;
@@ -475,7 +563,8 @@ function fenetreVente(aid) {
       const q = parseInt(qte.value, 10), p = parseFloat(prix.value) || 0;
       if (!(q >= 1)) return;
       a.stock -= q;
-      D.ventes.push({ id: nouvelId(), date: new Date().toISOString(), articleId: a.id, nom: a.nom, qte: q, prixUnit: p, total: q * p });
+      const vd = vendeurDe(D.vendeurActuel);
+      D.ventes.push({ id: nouvelId(), date: new Date().toISOString(), articleId: a.id, nom: a.nom, qte: q, prixUnit: p, total: q * p, vendeurId: vd ? vd.id : null, vendeurNom: vd ? vd.nom : null });
       enregistrer(); fermer(); $("#v-recherche").value = ""; tout();
       toast(`Encaissé : ${q} × ${a.nom}, ${argent(q * p)}`);
     };
@@ -649,6 +738,19 @@ function ecranBilan() {
       <div class="barre"><i style="width:${max ? Math.max(4, r.total * 100 / max) : 0}%;background:${couleur(r.nom)}"></i></div>
     </div><div class="mt">${argent(r.total)}</div></div>`).join("") : `<div class="vide-msg">Aucune vente sur cette période.</div>`;
 
+  const parVd = new Map();
+  ventes.forEach(v => {
+    const k = v.vendeurId || "-";
+    const r = parVd.get(k) || { nom: v.vendeurId ? ((vendeurDe(v.vendeurId) || {}).nom || v.vendeurNom) : "Sans vendeur", n: 0, total: 0 };
+    r.n++; r.total += v.total; parVd.set(k, r);
+  });
+  const montrerVd = [...parVd.keys()].some(k => k !== "-");
+  $("#b-vendeurs-zone").style.display = montrerVd ? "" : "none";
+  $("#b-vendeurs").innerHTML = [...parVd.values()].sort((a, b) => b.total - a.total).map(r => `
+    <div class="ligne">${pastilleVendeur(r.nom)}<div class="g"><div class="nom">${esc(r.nom)}</div>
+    <div class="det">${pluriel(r.n, "vente")}, ${total ? Math.round(r.total * 100 / total) : 0} % de la recette</div></div>
+    <div class="mt">${argent(r.total)}</div></div>`).join("");
+
   const invendus = articlesActifs().filter(a => !parArt.has(a.id));
   $("#b-invendus").innerHTML = invendus.length ? invendus.map(a => `
     <div class="ligne">${pastille(a.nom)}<div class="g"><div class="nom">${esc(a.nom)}</div><div class="det">${argent(a.prix)}, ${a.stock} en stock</div></div></div>`).join("")
@@ -662,6 +764,16 @@ function ecranBilan() {
 
 /* ---------- SAUVEGARDE ET RÉGLAGES ---------- */
 function ecranPlus() {
+  const vs = vendeursActifs();
+  $("#p-vendeurs").innerHTML = vs.length ? vs.map(v => `
+    <div class="ligne">${pastilleVendeur(v.nom)}<div class="g"><div class="nom">${esc(v.nom)}</div>${v.id === D.vendeurActuel ? '<div class="det">Vend en ce moment</div>' : ""}</div>
+    <button class="btn danger petit" data-retirer-vendeur="${v.id}" aria-label="Retirer ${esc(v.nom)}">Retirer</button></div>`).join("")
+    : `<div class="vide-msg">Ajoute les personnes qui vendent à la boutique. Chaque vente sera notée à leur nom.</div>`;
+  $("#p-vendeurs").querySelectorAll("[data-retirer-vendeur]").forEach(b => b.addEventListener("click", () => {
+    const v = vendeurDe(b.dataset.retirerVendeur); v.archive = true;
+    if (D.vendeurActuel === v.id) { D.vendeurActuel = null; D.priseDebut = null; }
+    enregistrer(); tout(); toast(`${v.nom} retiré`);
+  }));
   $("#p-nom").value = D.nomBoutique === "Caisse Facile" ? "" : D.nomBoutique;
   $("#p-seuil").value = D.seuil;
   $("#p-derniere-sauv").innerHTML = D.derniereSauvegarde
@@ -671,6 +783,11 @@ function ecranPlus() {
     <div class="ligne">${pastille(e.nom)}<div class="g"><div class="nom">${esc(e.nom)}</div><div class="det">${dateCourte(e.date)}, ${e.motif.toLowerCase()}</div></div>
     <div class="mt" style="color:${e.qte > 0 ? "var(--feuille)" : "var(--piment)"}">${e.qte > 0 ? "+" : ""}${e.qte}</div></div>`).join("") : `<div class="vide-msg">Aucun mouvement de stock.</div>`;
 }
+$("#p-ajouter-vendeur").addEventListener("click", () => {
+  const v = ajouterVendeur($("#p-nouveau-vendeur").value);
+  if (!v) { $("#p-nouveau-vendeur").focus(); return; }
+  $("#p-nouveau-vendeur").value = ""; enregistrer(); tout(); toast(`${v.nom} ajouté`);
+});
 $("#p-enregistrer").addEventListener("click", () => {
   D.nomBoutique = $("#p-nom").value.trim() || "Caisse Facile";
   const s = parseInt($("#p-seuil").value, 10); D.seuil = s >= 0 ? s : 3;
