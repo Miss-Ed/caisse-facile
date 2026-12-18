@@ -1,6 +1,6 @@
 // Garde l'appli dans le téléphone pour qu'elle marche sans Internet.
-const VERSION = "caisse-facile-v2";
-const FICHIERS = ["./", "index.html", "manifest.json", "icone.svg", "icone-192.png", "icone-512.png"];
+const VERSION = "caisse-facile-v3";
+const FICHIERS = ["./", "index.html", "manifest.json", "icone.svg", "icone-192.png", "icone-512.png", "icone-maskable.png", "polices/bricolage.woff2", "polices/figtree.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
 });
