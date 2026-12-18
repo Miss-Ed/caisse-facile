@@ -203,6 +203,16 @@
     display: flex; justify-content: space-between; align-items: center;
   }
   .total-vente b { font-family: var(--titre); font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+  .monnaie { margin-top: 14px; border: 2px dashed var(--trait); border-radius: 16px; padding: 12px 14px 14px; }
+  .monnaie .tete-m { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; }
+  .billets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .billets button { border: 0; border-radius: 12px; padding: 10px 12px; min-height: 44px; background: var(--fond); color: var(--encre); font-weight: 700; font-size: 15px; cursor: pointer; }
+  .billets button.juste { background: var(--indigo-pale); color: var(--indigo); }
+  .monnaie input { margin-top: 10px; }
+  .rendu { margin-top: 10px; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; background: var(--feuille-pale); color: #0E5C40; font-weight: 600; }
+  .rendu b { font-family: var(--titre); font-size: 26px; font-weight: 800; color: var(--encre); }
+  .rendu.manque { background: var(--piment-pale); color: var(--piment); }
+  .lien { border: 0; background: none; color: var(--indigo); font-weight: 700; font-size: 15px; cursor: pointer; padding: 6px 2px; }
   .alerte { background: var(--mangue-pale); color: #7A4800; padding: 11px 14px; border-radius: 12px; font-size: 15px; margin-top: 12px; }
 
   .toast {
@@ -541,6 +551,16 @@ function fenetreVente(aid) {
     <label for="f-prix">Prix de l'unité (F)</label>
     <input id="f-prix" type="number" inputmode="numeric" min="0" value="${a.prix}">
     <div class="total-vente"><span>À encaisser</span><b id="f-total"></b></div>
+    <div class="monnaie">
+      <div class="tete-m"><span>Le client donne (touche chaque billet)</span><button type="button" class="lien" id="f-effacer" hidden>Effacer</button></div>
+      <div class="billets">
+        <button type="button" data-billet="500">500</button><button type="button" data-billet="1000">1 000</button>
+        <button type="button" data-billet="2000">2 000</button><button type="button" data-billet="5000">5 000</button>
+        <button type="button" data-billet="10000">10 000</button>
+      </div>
+      <input id="f-recu" type="number" inputmode="numeric" min="0" placeholder="Ou tape le montant reçu" aria-label="Montant reçu du client">
+      <div id="f-rendu"></div>
+    </div>
     <div id="f-alerte"></div>
     <div class="rangee">
       <button class="btn clair" id="f-annuler">Fermer</button>
@@ -554,7 +574,17 @@ function fenetreVente(aid) {
       f.querySelector("#f-alerte").innerHTML = q > a.stock
         ? `<div class="alerte">Il n'en reste que ${a.stock} d'après l'appli. La vente sera notée quand même : pense à corriger le stock dans Articles.</div>` : "";
       f.querySelector("#f-valider").disabled = q < 1;
+      const recu = parseFloat(recuEl.value);
+      f.querySelector("#f-effacer").hidden = !(recu > 0);
+      const z = f.querySelector("#f-rendu");
+      if (!(recu > 0)) z.innerHTML = "";
+      else if (recu >= q * p) z.innerHTML = `<div class="rendu"><span>À rendre</span><b>${argent(recu - q * p)}</b></div>`;
+      else z.innerHTML = `<div class="rendu manque"><span>Il manque</span><b>${argent(q * p - recu)}</b></div>`;
     };
+    const recuEl = f.querySelector("#f-recu");
+    recuEl.oninput = maj;
+    f.querySelectorAll("[data-billet]").forEach(b => b.onclick = () => { recuEl.value = (parseFloat(recuEl.value) || 0) + Number(b.dataset.billet); maj(); });
+    f.querySelector("#f-effacer").onclick = () => { recuEl.value = ""; maj(); };
     f.querySelector("#f-moins").onclick = () => { qte.value = Math.max(1, (parseInt(qte.value, 10) || 1) - 1); maj(); };
     f.querySelector("#f-plus").onclick = () => { qte.value = (parseInt(qte.value, 10) || 0) + 1; maj(); };
     qte.oninput = maj; prix.oninput = maj;
