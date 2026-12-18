@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Caisse Facile</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+  :root {
+    --vert: #0f766e; --vert-clair: #ccfbf1; --vert-fonce: #115e59;
+    --fond: #f4f6f5; --carte: #fff; --texte: #1c2523; --gris: #6b7672; --ligne: #e3e8e6;
+    --rouge: #b42318; --rouge-clair: #fee4e2; --orange: #b54708; --orange-clair: #fef0c7;
+    --rayon: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--fond); color: var(--texte); font-size: 16px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--vert); color: #fff;
+    padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  header .sous { font-size: 13px; opacity: .85; margin-top: 2px; }
+  main { padding: 14px 14px calc(96px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+  .ecran { display: none; }
+  .ecran.actif { display: block; }
+
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; background: #fff;
+    border-top: 1px solid var(--ligne); display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex: 1; border: 0; background: none; padding: 9px 0 10px; font-size: 12px; color: var(--gris);
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-family: inherit;
+  }
+  nav button svg { width: 24px; height: 24px; }
+  nav button.actif { color: var(--vert); font-weight: 600; }
+
+  .carte { background: var(--carte); border-radius: var(--rayon); padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .titre-section { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); margin: 18px 4px 8px; font-weight: 600; }
+  .resume { display: flex; gap: 10px; margin-bottom: 12px; }
+  .resume .carte { flex: 1; margin: 0; }
+  .resume .val { font-size: 22px; font-weight: 700; }
+  .resume .lib { font-size: 13px; color: var(--gris); }
+  .resume .carte.principal { background: var(--vert); color: #fff; }
+  .resume .carte.principal .lib { color: #d5f5ef; }
+
+  input, select {
+    width: 100%; font: inherit; font-size: 17px; padding: 12px 14px; border: 1.5px solid var(--ligne);
+    border-radius: 10px; background: #fff; color: var(--texte);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--vert); }
+  label { display: block; font-size: 14px; color: var(--gris); margin: 12px 0 6px; font-weight: 600; }
+  .recherche { margin-bottom: 12px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 12px;
+    padding: 13px 18px; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+    background: var(--vert); color: #fff; width: 100%;
+  }
+  .btn.second { background: var(--vert-clair); color: var(--vert-fonce); }
+  .btn.danger { background: var(--rouge-clair); color: var(--rouge); }
+  .btn.petit { width: auto; padding: 8px 12px; font-size: 14px; border-radius: 9px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .rangee { display: flex; gap: 10px; margin-top: 14px; }
+
+  .liste-articles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .article {
+    background: #fff; border-radius: var(--rayon); padding: 14px; border: 1.5px solid transparent; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05); text-align: left; font: inherit; color: inherit;
+  }
+  .article:active { border-color: var(--vert); }
+  .article .nom { font-weight: 650; font-size: 16px; line-height: 1.25; }
+  .article .prix { color: var(--vert-fonce); font-weight: 700; margin-top: 6px; }
+  .pastille { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; margin-top: 8px; background: #eef2f1; color: var(--gris); font-weight: 600; }
+  .pastille.bas { background: var(--orange-clair); color: var(--orange); }
+  .pastille.vide { background: var(--rouge-clair); color: var(--rouge); }
+  .article.epuise { opacity: .55; }
+
+  .ligne { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--ligne); }
+  .ligne:last-child { border-bottom: 0; }
+  .ligne .g { flex: 1; min-width: 0; }
+  .ligne .nom { font-weight: 600; }
+  .ligne .det { font-size: 13px; color: var(--gris); margin-top: 2px; }
+  .ligne .mt { font-weight: 700; white-space: nowrap; }
+  .ligne.annulee .nom, .ligne.annulee .mt { text-decoration: line-through; color: var(--gris); }
+  .vide-msg { text-align: center; color: var(--gris); padding: 26px 10px; }
+
+  .barre { height: 6px; background: #eef2f1; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+  .barre i { display: block; height: 100%; background: var(--vert); border-radius: 4px; }
+
+  .onglets { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
+  .onglets button {
+    border: 1.5px solid var(--ligne); background: #fff; border-radius: 99px; padding: 8px 14px;
+    font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; color: var(--texte);
+  }
+  .onglets button.actif { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 600; }
+
+  /* Fenêtre du bas */
+  .voile { position: fixed; inset: 0; background: rgba(15, 23, 21, .45); z-index: 20; display: none; }
+  .voile.ouvert { display: block; }
+  .feuille {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: #fff; border-radius: 20px 20px 0 0;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto;
+    transform: translateY(105%); transition: transform .22s ease, visibility .22s; visibility: hidden; max-width: 720px; margin: 0 auto;
+  }
+  .feuille.ouvert { transform: translateY(0); visibility: visible; }
+  .feuille h2 { margin: 0 0 4px; font-size: 20px; }
+  .feuille .info { color: var(--gris); font-size: 14px; }
+
+  .compteur { display: flex; align-items: center; gap: 10px; }
+  .compteur button {
+    width: 54px; height: 54px; flex: none; border-radius: 12px; border: 0; background: var(--vert-clair);
+    color: var(--vert-fonce); font-size: 28px; font-weight: 700; cursor: pointer;
+  }
+  .compteur input { text-align: center; font-size: 24px; font-weight: 700; }
+  .total-vente {
+    margin-top: 16px; background: var(--fond); border-radius: 12px; padding: 14px; display: flex;
+    justify-content: space-between; align-items: center; font-size: 15px;
+  }
+  .total-vente b { font-size: 24px; color: var(--vert-fonce); }
+  .alerte { background: var(--orange-clair); color: var(--orange); padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 12px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+    background: #1c2523; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15px; z-index: 30;
+    opacity: 0; transition: all .2s; pointer-events: none; max-width: 90vw; text-align: center;
+  }
+  .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .fab { position: fixed; right: 18px; bottom: calc(82px + env(safe-area-inset-bottom)); width: auto; border-radius: 99px; padding: 14px 20px; box-shadow: 0 4px 14px rgba(15,118,110,.35); z-index: 9; }
+  p.aide { color: var(--gris); font-size: 14px; line-height: 1.45; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="titre-boutique">Caisse Facile</h1>
+  <div class="sous" id="sous-titre"></div>
+</header>
+
+<main>
+  <!-- VENDRE -->
+  <section class="ecran actif" id="ecran-vendre">
+    <div class="resume">
+      <div class="carte principal"><div class="lib">Vendu aujourd'hui</div><div class="val" id="v-total-jour">0 F</div></div>
+      <div class="carte"><div class="lib">Ventes</div><div class="val" id="v-nb-jour">0</div></div>
+    </div>
+    <input class="recherche" id="v-recherche" type="search" placeholder="Chercher un article…" autocomplete="off">
+    <div class="liste-articles" id="v-articles"></div>
+    <div class="titre-section">Ventes d'aujourd'hui</div>
+    <div class="carte" id="v-ventes-jour"></div>
+  </section>
+
+  <!-- ARTICLES -->
+  <section class="ecran" id="ecran-articles">
+    <input class="recherche" id="a-recherche" type="search" placeholder="Chercher un article…" autocomplete="off">
+    <div class="carte" id="a-liste"></div>
+    <button class="btn fab" id="a-nouveau">+ Nouvel article</button>
+  </section>
+
+  <!-- BILAN -->
+  <section class="ecran" id="ecran-bilan">
+    <div class="onglets" id="b-periodes">
+      <button data-p="jour" class="actif">Aujourd'hui</button>
+      <button data-p="hier">Hier</button>
+      <button data-p="7j">7 derniers jours</button>
+      <button data-p="mois">Ce mois</button>
+      <button data-p="moisprec">Mois dernier</button>
+      <button data-p="choix">Choisir un jour</button>
+    </div>
+    <div id="b-choix-date" style="display:none;margin-bottom:12px"><input type="date" id="b-date"></div>
+    <div class="resume">
+      <div class="carte principal"><div class="lib">Total encaissé</div><div class="val" id="b-total">0 F</div></div>
+      <div class="carte"><div class="lib">Articles vendus</div><div class="val" id="b-qte">0</div></div>
+    </div>
+    <div class="titre-section">Par article</div>
+    <div class="carte" id="b-par-article"></div>
+    <div class="titre-section">Pas vendus sur la période</div>
+    <div class="carte" id="b-invendus"></div>
+    <div class="titre-section">Stock bas ou épuisé</div>
+    <div class="carte" id="b-stock-bas"></div>
+  </section>
+
+  <!-- PLUS -->
+  <section class="ecran" id="ecran-plus">
+    <div class="titre-section">Sauvegarde</div>
+    <div class="carte">
+      <p class="aide" style="margin-top:0">Les données restent dans cet appareil, sans Internet. Fais une sauvegarde régulièrement (par exemple chaque semaine) : si le téléphone est perdu ou réinitialisé, le fichier permet de tout récupérer.</p>
+      <p class="aide" id="p-derniere-sauv"></p>
+      <div class="rangee">
+        <button class="btn" id="p-exporter">Sauvegarder</button>
+        <button class="btn second" id="p-importer">Restaurer</button>
+      </div>
+      <input type="file" id="p-fichier" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="titre-section">Réglages</div>
+    <div class="carte">
+      <label for="p-nom" style="margin-top:0">Nom de ta boutique (affiché en haut)</label>
+      <input id="p-nom" placeholder="Ex. : Boutique Awa">
+      <label for="p-seuil">Prévenir quand il reste au plus</label>
+      <input id="p-seuil" type="number" min="0" inputmode="numeric">
+      <button class="btn second" id="p-enregistrer" style="margin-top:14px">Enregistrer</button>
+    </div>
+    <div class="titre-section">Historique du stock</div>
+    <div class="carte" id="p-entrees"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-ecran="vendre" class="actif">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    Vendre
+  </button>
+  <button data-ecran="articles">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>
+    Articles
+  </button>
+  <button data-ecran="bilan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 6v12"/></svg>
+    Bilan
+  </button>
+  <button data-ecran="plus">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    Plus
+  </button>
+</nav>
+
+<div class="voile" id="voile"></div>
+<div class="feuille" id="feuille"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- Données (gardées dans l'appareil) ---------- */
+const CLE = "boutique-donnees-v1";
+let D = charger();
+
+function charger() {
+  try {
+    const brut = localStorage.getItem(CLE);
+    if (brut) return normaliser(JSON.parse(brut));
+  } catch (e) { console.error(e); }
+  return normaliser({});
+}
+function normaliser(d) {
+  return {
+    version: 1,
+    nomBoutique: d.nomBoutique || "Caisse Facile",
+    seuil: Number.isFinite(d.seuil) ? d.seuil : 3,
+    articles: Array.isArray(d.articles) ? d.articles : [],
+    ventes: Array.isArray(d.ventes) ? d.ventes : [],
+    entrees: Array.isArray(d.entrees) ? d.entrees : [],
+    derniereSauvegarde: d.derniereSauvegarde || null
+  };
+}
+function enregistrer() {
+  try { localStorage.setItem(CLE, JSON.stringify(D)); }
+  catch (e) { alert("Impossible d'enregistrer : la mémoire de l'appareil est peut-être pleine."); }
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const argent = n => Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " F";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const jourCle = d => { d = new Date(d); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const heure = d => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const dateLongue = d => new Date(d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const dateCourte = d => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " " + heure(d);
+const sansAccent = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const articleDe = aid => D.articles.find(a => a.id === aid);
+const articlesActifs = () => D.articles.filter(a => !a.archive).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("visible");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("visible"), 2200);
+}
+function pastilleStock(a) {
+  if (a.stock <= 0) return `<span class="pastille vide">Épuisé</span>`;
+  if (a.stock <= D.seuil) return `<span class="pastille bas">Reste ${a.stock}</span>`;
+  return `<span class="pastille">Stock : ${a.stock}</span>`;
+}
+
+/* ---------- Fenêtre du bas ---------- */
+function ouvrir(html, apres) {
+  $("#feuille").innerHTML = html;
+  $("#voile").classList.add("ouvert");
+  requestAnimationFrame(() => $("#feuille").classList.add("ouvert"));
+  if (apres) apres($("#feuille"));
+}
+function fermer() { $("#feuille").classList.remove("ouvert"); $("#voile").classList.remove("ouvert"); }
+$("#voile").addEventListener("click", fermer);
+
+/* ---------- Navigation ---------- */
+let ecran = "vendre";
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  ecran = b.dataset.ecran;
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("actif", x === b));
+  document.querySelectorAll(".ecran").forEach(x => x.classList.toggle("actif", x.id === "ecran-" + ecran));
+  window.scrollTo(0, 0);
+  tout();
+}));
+
+function tout() {
+  $("#titre-boutique").textContent = D.nomBoutique;
+  const s = dateLongue(new Date()); $("#sous-titre").textContent = s.charAt(0).toUpperCase() + s.slice(1);
+  if (ecran === "vendre") ecranVendre();
+  if (ecran === "articles") ecranArticles();
+  if (ecran === "bilan") ecranBilan();
+  if (ecran === "plus") ecranPlus();
+}
+
+/* ---------- VENDRE ---------- */
+$("#v-recherche").addEventListener("input", ecranVendre);
+function ecranVendre() {
+  const q = sansAccent($("#v-recherche").value.trim());
+  const liste = articlesActifs().filter(a => !q || sansAccent(a.nom).includes(q));
+  const zone = $("#v-articles");
+  if (!D.articles.length) {
+    zone.innerHTML = `<div class="carte vide-msg" style="grid-column:1/-1">Aucun article pour l'instant.<br><br><button class="btn" onclick="document.querySelector('[data-ecran=articles]').click();setTimeout(nouvelArticle,50)">+ Créer le premier article</button></div>`;
+  } else if (!liste.length) {
+    zone.innerHTML = `<div class="carte vide-msg" style="grid-column:1/-1">Aucun article ne correspond.</div>`;
+  } else {
+    zone.innerHTML = liste.map(a => `
+      <button class="article ${a.stock <= 0 ? "epuise" : ""}" data-id="${a.id}">
+        <div class="nom">${esc(a.nom)}</div>
+        <div class="prix">${argent(a.prix)}</div>
+        ${pastilleStock(a)}
+      </button>`).join("");
+    zone.querySelectorAll(".article").forEach(b => b.addEventListener("click", () => fenetreVente(b.dataset.id)));
+  }
+
+  const aujourd = jourCle(new Date());
+  const ventes = D.ventes.filter(v => jourCle(v.date) === aujourd).sort((a, b) => b.date.localeCompare(a.date));
+  const valides = ventes.filter(v => !v.annulee);
+  $("#v-total-jour").textContent = argent(valides.reduce((s, v) => s + v.total, 0));
+  $("#v-nb-jour").textContent = valides.length;
+  $("#v-ventes-jour").innerHTML = ventes.length ? ventes.map(v => `
+    <div class="ligne ${v.annulee ? "annulee" : ""}">
+      <div class="g"><div class="nom">${esc(v.nom)}</div>
+        <div class="det">${heure(v.date)} · ${v.qte} × ${argent(v.prixUnit)}${v.annulee ? " · annulée" : ""}</div></div>
+      <div class="mt">${argent(v.total)}</div>
+      ${v.annulee ? "" : `<button class="btn danger petit" data-annuler="${v.id}">Annuler</button>`}
+    </div>`).join("") : `<div class="vide-msg">Pas encore de vente aujourd'hui.</div>`;
+  $("#v-ventes-jour").querySelectorAll("[data-annuler]").forEach(b => b.addEventListener("click", () => annulerVente(b.dataset.annuler)));
+}
+
+function fenetreVente(aid) {
+  const a = articleDe(aid);
+  ouvrir(`
+    <h2>${esc(a.nom)}</h2>
+    <div class="info">En stock : <b>${a.stock}</b></div>
+    <label>Quantité vendue</label>
+    <div class="compteur">
+      <button type="button" id="f-moins">−</button>
+      <input id="f-qte" type="number" inputmode="numeric" min="1" value="1">
+      <button type="button" id="f-plus">+</button>
+    </div>
+    <label for="f-prix">Prix de vente unitaire (F)</label>
+    <input id="f-prix" type="number" inputmode="numeric" min="0" value="${a.prix}">
+    <div class="total-vente"><span>Total à encaisser</span><b id="f-total"></b></div>
+    <div id="f-alerte"></div>
+    <div class="rangee">
+      <button class="btn second" id="f-annuler">Fermer</button>
+      <button class="btn" id="f-valider">Enregistrer la vente</button>
+    </div>`, f => {
+    const qte = f.querySelector("#f-qte"), prix = f.querySelector("#f-prix");
+    const maj = () => {
+      const q = parseInt(qte.value, 10) || 0, p = parseFloat(prix.value) || 0;
+      f.querySelector("#f-total").textContent = argent(q * p);
+      f.querySelector("#f-alerte").innerHTML = q > a.stock
+        ? `<div class="alerte">Le stock enregistré n'est que de ${a.stock}. La vente sera quand même notée et le stock passera en négatif : pense à corriger le stock dans Articles.</div>` : "";
+      f.querySelector("#f-valider").disabled = q < 1;
+    };
+    f.querySelector("#f-moins").onclick = () => { qte.value = Math.max(1, (parseInt(qte.value, 10) || 1) - 1); maj(); };
+    f.querySelector("#f-plus").onclick = () => { qte.value = (parseInt(qte.value, 10) || 0) + 1; maj(); };
+    qte.oninput = maj; prix.oninput = maj;
+    f.querySelector("#f-annuler").onclick = fermer;
+    f.querySelector("#f-valider").onclick = () => {
+      const q = parseInt(qte.value, 10), p = parseFloat(prix.value) || 0;
+      if (!(q >= 1)) return;
+      a.stock -= q;
+      D.ventes.push({ id: id(), date: new Date().toISOString(), articleId: a.id, nom: a.nom, qte: q, prixUnit: p, total: q * p });
+      enregistrer(); fermer(); $("#v-recherche").value = ""; tout();
+      toast(`Vente enregistrée : ${q} × ${a.nom} = ${argent(q * p)}`);
+    };
+    maj();
+  });
+}
+
+function annulerVente(vid) {
+  const v = D.ventes.find(x => x.id === vid);
+  ouvrir(`
+    <h2>Annuler cette vente ?</h2>
+    <p class="aide">${v.qte} × ${esc(v.nom)} à ${heure(v.date)}, ${argent(v.total)}.<br>La quantité sera remise dans le stock.</p>
+    <div class="rangee"><button class="btn second" id="f-non">Non</button><button class="btn danger" id="f-oui">Oui, annuler</button></div>`, f => {
+    f.querySelector("#f-non").onclick = fermer;
+    f.querySelector("#f-oui").onclick = () => {
+      v.annulee = true;
+      const a = articleDe(v.articleId); if (a) a.stock += v.qte;
+      enregistrer(); fermer(); tout(); toast("Vente annulée, stock remis");
+    };
+  });
+}
+
+/* ---------- ARTICLES ---------- */
+$("#a-recherche").addEventListener("input", ecranArticles);
+$("#a-nouveau").addEventListener("click", () => nouvelArticle());
+function ecranArticles() {
+  const q = sansAccent($("#a-recherche").value.trim());
+  const liste = articlesActifs().filter(a => !q || sansAccent(a.nom).includes(q));
+  $("#a-liste").innerHTML = liste.length ? liste.map(a => `
+    <div class="ligne" data-id="${a.id}" style="cursor:pointer">
+      <div class="g"><div class="nom">${esc(a.nom)}</div><div class="det">${argent(a.prix)} l'unité</div></div>
+      ${pastilleStock(a).replace("margin-top:8px", "")}
+    </div>`).join("") : `<div class="vide-msg">${D.articles.length ? "Aucun article ne correspond." : "Aucun article. Appuie sur « + Nouvel article » pour commencer."}</div>`;
+  $("#a-liste").querySelectorAll(".ligne").forEach(l => l.addEventListener("click", () => ficheArticle(l.dataset.id)));
+}
+
+function nouvelArticle() {
+  ouvrir(`
+    <h2>Nouvel article</h2>
+    <label for="f-nom">Nom de l'article</label>
+    <input id="f-nom" placeholder="Ex. : Savon Palmida" autocomplete="off">
+    <label for="f-prix">Prix de vente (F)</label>
+    <input id="f-prix" type="number" inputmode="numeric" min="0" placeholder="Ex. : 500">
+    <label for="f-stock">Quantité en stock</label>
+    <input id="f-stock" type="number" inputmode="numeric" min="0" placeholder="Ex. : 24">
+    <div id="f-err"></div>
+    <div class="rangee"><button class="btn second" id="f-annuler">Fermer</button><button class="btn" id="f-ok">Créer l'article</button></div>`, f => {
+    setTimeout(() => f.querySelector("#f-nom").focus(), 250);
+    f.querySelector("#f-annuler").onclick = fermer;
+    f.querySelector("#f-ok").onclick = () => {
+      const nom = f.querySelector("#f-nom").value.trim();
+      const prix = parseFloat(f.querySelector("#f-prix").value);
+      const stock = parseInt(f.querySelector("#f-stock").value, 10) || 0;
+      let err = "";
+      if (!nom) err = "Écris le nom de l'article.";
+      else if (!(prix >= 0)) err = "Écris le prix de vente.";
+      else if (D.articles.some(a => !a.archive && sansAccent(a.nom) === sansAccent(nom))) err = "Un article porte déjà ce nom.";
+      if (err) { f.querySelector("#f-err").innerHTML = `<div class="alerte">${err}</div>`; return; }
+      const a = { id: id(), nom, prix, stock, cree: new Date().toISOString() };
+      D.articles.push(a);
+      if (stock > 0) D.entrees.push({ id: id(), date: a.cree, articleId: a.id, nom, qte: stock, motif: "Stock de départ" });
+      enregistrer(); fermer(); tout(); toast(`« ${nom} » ajouté`);
+    };
+  });
+}
+
+function ficheArticle(aid) {
+  const a = articleDe(aid);
+  const vendus = D.ventes.filter(v => v.articleId === aid && !v.annulee);
+  const qte = vendus.reduce((s, v) => s + v.qte, 0), mt = vendus.reduce((s, v) => s + v.total, 0);
+  ouvrir(`
+    <h2>${esc(a.nom)}</h2>
+    <div class="info">Depuis le début : ${qte} vendu(s), ${argent(mt)}</div>
+    <div class="titre-section" style="margin-top:16px">Ajouter du stock (arrivage)</div>
+    <div class="compteur">
+      <input id="f-ajout" type="number" inputmode="numeric" min="1" placeholder="Quantité reçue">
+      <button type="button" id="f-ajouter" style="width:auto;padding:0 18px;font-size:16px">Ajouter</button>
+    </div>
+    <div class="titre-section">Modifier</div>
+    <label for="f-nom" style="margin-top:0">Nom</label>
+    <input id="f-nom" value="${esc(a.nom)}">
+    <label for="f-prix">Prix de vente (F)</label>
+    <input id="f-prix" type="number" inputmode="numeric" min="0" value="${a.prix}">
+    <label for="f-stock">Stock actuel (pour corriger après un comptage)</label>
+    <input id="f-stock" type="number" inputmode="numeric" value="${a.stock}">
+    <div id="f-err"></div>
+    <div class="rangee"><button class="btn second" id="f-annuler">Fermer</button><button class="btn" id="f-ok">Enregistrer</button></div>
+    <button class="btn danger" id="f-suppr" style="margin-top:10px">Retirer cet article</button>
+    <p class="aide">Retirer un article le cache des listes, mais ses ventes passées restent dans le bilan.</p>`, f => {
+    f.querySelector("#f-annuler").onclick = fermer;
+    f.querySelector("#f-ajouter").onclick = () => {
+      const n = parseInt(f.querySelector("#f-ajout").value, 10);
+      if (!(n >= 1)) { f.querySelector("#f-ajout").focus(); return; }
+      a.stock += n;
+      D.entrees.push({ id: id(), date: new Date().toISOString(), articleId: a.id, nom: a.nom, qte: n, motif: "Arrivage" });
+      enregistrer(); fermer(); tout(); toast(`+${n} ${a.nom} (stock : ${a.stock})`);
+    };
+    f.querySelector("#f-ok").onclick = () => {
+      const nom = f.querySelector("#f-nom").value.trim();
+      const prix = parseFloat(f.querySelector("#f-prix").value);
+      const stock = parseInt(f.querySelector("#f-stock").value, 10);
+      let err = "";
+      if (!nom) err = "Écris le nom de l'article.";
+      else if (!(prix >= 0)) err = "Écris le prix de vente.";
+      else if (!Number.isFinite(stock)) err = "Écris le stock.";
+      else if (D.articles.some(x => x !== a && !x.archive && sansAccent(x.nom) === sansAccent(nom))) err = "Un autre article porte déjà ce nom.";
+      if (err) { f.querySelector("#f-err").innerHTML = `<div class="alerte">${err}</div>`; return; }
+      if (stock !== a.stock) D.entrees.push({ id: id(), date: new Date().toISOString(), articleId: a.id, nom, qte: stock - a.stock, motif: "Correction après comptage" });
+      a.nom = nom; a.prix = prix; a.stock = stock;
+      enregistrer(); fermer(); tout(); toast("Article modifié");
+    };
+    f.querySelector("#f-suppr").onclick = () => {
+      a.archive = true; enregistrer(); fermer(); tout(); toast(`« ${a.nom} » retiré`);
+    };
+  });
+}
+
+/* ---------- BILAN ---------- */
+let periode = "jour";
+document.querySelectorAll("#b-periodes button").forEach(b => b.addEventListener("click", () => {
+  periode = b.dataset.p;
+  document.querySelectorAll("#b-periodes button").forEach(x => x.classList.toggle("actif", x === b));
+  $("#b-choix-date").style.display = periode === "choix" ? "block" : "none";
+  if (periode === "choix" && !$("#b-date").value) $("#b-date").value = jourCle(new Date());
+  ecranBilan();
+}));
+$("#b-date").addEventListener("change", ecranBilan);
+
+function bornes() {
+  const n = new Date(), debutJour = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const j = k => new Date(debutJour.getFullYear(), debutJour.getMonth(), debutJour.getDate() + k);
+  switch (periode) {
+    case "hier": return [j(-1), debutJour];
+    case "7j": return [j(-6), j(1)];
+    case "mois": return [new Date(n.getFullYear(), n.getMonth(), 1), j(1)];
+    case "moisprec": return [new Date(n.getFullYear(), n.getMonth() - 1, 1), new Date(n.getFullYear(), n.getMonth(), 1)];
+    case "choix": {
+      const [y, m, d] = ($("#b-date").value || jourCle(n)).split("-").map(Number);
+      return [new Date(y, m - 1, d), new Date(y, m - 1, d + 1)];
+    }
+    default: return [debutJour, j(1)];
+  }
+}
+
+function ecranBilan() {
+  const [deb, fin] = bornes();
+  const ventes = D.ventes.filter(v => !v.annulee && new Date(v.date) >= deb && new Date(v.date) < fin);
+  const parArt = new Map();
+  ventes.forEach(v => {
+    const r = parArt.get(v.articleId) || { nom: (articleDe(v.articleId) || v).nom, qte: 0, total: 0 };
+    r.qte += v.qte; r.total += v.total; parArt.set(v.articleId, r);
+  });
+  const lignes = [...parArt.values()].sort((a, b) => b.total - a.total);
+  const total = lignes.reduce((s, r) => s + r.total, 0);
+  $("#b-total").textContent = argent(total);
+  $("#b-qte").textContent = lignes.reduce((s, r) => s + r.qte, 0);
+  const max = lignes.length ? lignes[0].total : 1;
+  $("#b-par-article").innerHTML = lignes.length ? lignes.map(r => `
+    <div class="ligne"><div class="g">
+      <div class="nom">${esc(r.nom)}</div>
+      <div class="det">${r.qte} vendu(s) · ${total ? Math.round(r.total * 100 / total) : 0} % du total</div>
+      <div class="barre"><i style="width:${max ? Math.max(3, r.total * 100 / max) : 0}%"></i></div>
+    </div><div class="mt">${argent(r.total)}</div></div>`).join("") : `<div class="vide-msg">Aucune vente sur cette période.</div>`;
+
+  const invendus = articlesActifs().filter(a => !parArt.has(a.id));
+  $("#b-invendus").innerHTML = invendus.length ? invendus.map(a => `
+    <div class="ligne"><div class="g"><div class="nom">${esc(a.nom)}</div><div class="det">${argent(a.prix)} · stock ${a.stock}</div></div></div>`).join("")
+    : `<div class="vide-msg">${D.articles.length ? "Tous les articles se sont vendus." : "Aucun article."}</div>`;
+
+  const bas = articlesActifs().filter(a => a.stock <= D.seuil).sort((a, b) => a.stock - b.stock);
+  $("#b-stock-bas").innerHTML = bas.length ? bas.map(a => `
+    <div class="ligne"><div class="g"><div class="nom">${esc(a.nom)}</div></div>${pastilleStock(a)}</div>`).join("")
+    : `<div class="vide-msg">Rien à racheter pour l'instant.</div>`;
+}
+
+/* ---------- PLUS ---------- */
+function ecranPlus() {
+  $("#p-nom").value = D.nomBoutique;
+  $("#p-seuil").value = D.seuil;
+  $("#p-derniere-sauv").innerHTML = D.derniereSauvegarde
+    ? `Dernière sauvegarde : <b>${dateCourte(D.derniereSauvegarde)}</b>` : `<b>Aucune sauvegarde faite pour l'instant.</b>`;
+  const ent = [...D.entrees].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  $("#p-entrees").innerHTML = ent.length ? ent.map(e => `
+    <div class="ligne"><div class="g"><div class="nom">${esc(e.nom)}</div><div class="det">${dateCourte(e.date)} · ${e.motif}</div></div>
+    <div class="mt">${e.qte > 0 ? "+" : ""}${e.qte}</div></div>`).join("") : `<div class="vide-msg">Aucun mouvement de stock.</div>`;
+}
+$("#p-enregistrer").addEventListener("click", () => {
+  D.nomBoutique = $("#p-nom").value.trim() || "Caisse Facile";
+  const s = parseInt($("#p-seuil").value, 10); D.seuil = s >= 0 ? s : 3;
+  enregistrer(); tout(); toast("Réglages enregistrés");
+});
+$("#p-exporter").addEventListener("click", async () => {
+  D.derniereSauvegarde = new Date().toISOString(); enregistrer();
+  const nomFichier = `sauvegarde-boutique-${jourCle(new Date())}.json`;
+  const fichier = new File([JSON.stringify(D, null, 1)], nomFichier, { type: "application/json" });
+  // Sur téléphone : propose de l'envoyer (WhatsApp, Drive, e-mail…). Sinon : téléchargement.
+  if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+    try { await navigator.share({ files: [fichier], title: nomFichier }); ecranPlus(); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const url = URL.createObjectURL(fichier), l = document.createElement("a");
+  l.href = url; l.download = nomFichier; document.body.appendChild(l); l.click(); l.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  ecranPlus(); toast("Sauvegarde téléchargée");
+});
+$("#p-importer").addEventListener("click", () => $("#p-fichier").click());
+$("#p-fichier").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!Array.isArray(d.articles) || !Array.isArray(d.ventes)) throw new Error("format");
+      ouvrir(`
+        <h2>Restaurer cette sauvegarde ?</h2>
+        <p class="aide">Le fichier contient ${d.articles.length} article(s) et ${d.ventes.length} vente(s).<br><b>Les données actuelles de l'appareil seront remplacées.</b></p>
+        <div class="rangee"><button class="btn second" id="f-non">Non</button><button class="btn" id="f-oui">Oui, restaurer</button></div>`, fe => {
+        fe.querySelector("#f-non").onclick = fermer;
+        fe.querySelector("#f-oui").onclick = () => { D = normaliser(d); enregistrer(); fermer(); tout(); toast("Sauvegarde restaurée"); };
+      });
+    } catch (err) { toast("Ce fichier n'est pas une sauvegarde de la boutique."); }
+    e.target.value = "";
+  };
+  r.readAsText(f);
+});
+
+/* ---------- Hors ligne ---------- */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+// Rafraîchir à minuit (le « jour » change)
+setInterval(() => { if ($("#sous-titre").textContent && !document.hidden) tout(); }, 60000);
+tout();
+</script>
+</body>
+</html>
