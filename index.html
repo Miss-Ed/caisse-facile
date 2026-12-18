@@ -68,7 +68,7 @@
   .recap b.m { display: block; font-family: var(--titre); font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--encre); margin: 2px 0; }
   .ajout-ligne { display: flex; gap: 10px; margin-top: 12px; }
   .ajout-ligne .btn { width: auto; flex: none; }
-  main { max-width: 640px; margin: -46px auto 0; padding: 0 16px calc(110px + env(safe-area-inset-bottom)); position: relative; }
+  main { max-width: 640px; margin: -46px auto 0; padding: 0 16px calc(180px + env(safe-area-inset-bottom)); position: relative; }
   .ecran { display: none; }
   .ecran.actif { display: block; }
 
@@ -169,7 +169,7 @@
     box-shadow: 0 12px 30px -10px rgba(22,26,51,.55);
   }
   nav button {
-    flex: 1; border: 0; background: none; padding: 9px 0 8px; font-size: 13px; font-weight: 600; color: #AEB4D6;
+    flex: 1; border: 0; background: none; padding: 9px 0 8px; font-size: 12px; font-weight: 600; color: #AEB4D6;
     display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; border-radius: 16px;
   }
   nav button svg { width: 23px; height: 23px; }
@@ -203,15 +203,49 @@
     display: flex; justify-content: space-between; align-items: center;
   }
   .total-vente b { font-family: var(--titre); font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
-  .monnaie { margin-top: 14px; border: 2px dashed var(--trait); border-radius: 16px; padding: 12px 14px 14px; }
-  .monnaie .tete-m { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; }
-  .billets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .billets button { border: 0; border-radius: 12px; padding: 10px 12px; min-height: 44px; background: var(--fond); color: var(--encre); font-weight: 700; font-size: 15px; cursor: pointer; }
-  .billets button.juste { background: var(--indigo-pale); color: var(--indigo); }
-  .monnaie input { margin-top: 10px; }
-  .rendu { margin-top: 10px; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; background: var(--feuille-pale); color: #0E5C40; font-weight: 600; }
-  .rendu b { font-family: var(--titre); font-size: 26px; font-weight: 800; color: var(--encre); }
+  .rendu { margin-top: 10px; border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; background: var(--feuille-pale); color: #0E5C40; font-weight: 600; }
+  .rendu b { font-family: var(--titre); font-size: 28px; font-weight: 800; color: var(--encre); }
   .rendu.manque { background: var(--piment-pale); color: var(--piment); }
+  .recu-aff { display: flex; justify-content: space-between; align-items: baseline; border: 2px solid var(--trait); border-radius: 14px; padding: 10px 16px; margin-top: 8px; }
+  .recu-aff b { font-family: var(--titre); font-size: 28px; font-weight: 800; }
+  .recu-aff span { color: var(--gris); font-weight: 600; }
+  .pieces { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+  .pieces button { flex: none; border: 0; border-radius: 99px; padding: 9px 13px; min-height: 42px; background: var(--mangue-pale); color: #7A4800; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .pave { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .pave button { border: 0; border-radius: 14px; min-height: 52px; background: var(--fond); font-family: var(--titre); font-size: 24px; font-weight: 700; color: var(--encre); cursor: pointer; }
+  .pave button.fn { font-family: var(--texte); font-size: 17px; color: var(--indigo); background: var(--indigo-pale); }
+  .panier-barre {
+    position: fixed; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 9; max-width: 520px; margin: 0 auto;
+    display: flex; align-items: center; gap: 12px; background: var(--mangue); color: var(--encre); border: 0; border-radius: 18px;
+    padding: 10px 10px 10px 16px; cursor: pointer; box-shadow: 0 10px 24px -8px rgba(224,138,0,.7); text-align: left; width: auto;
+  }
+  .panier-barre[hidden] { display: none; }
+  .panier-barre .g { flex: 1; }
+  .panier-barre .g small { display: block; font-size: 14px; font-weight: 600; }
+  .panier-barre .g b { font-family: var(--titre); font-size: 22px; font-weight: 800; }
+  .panier-barre .go { background: var(--encre); color: #fff; border-radius: 13px; padding: 11px 14px; font-weight: 700; font-size: 16px; }
+  .article { position: relative; }
+  .dans-panier { position: absolute; top: 10px; right: 10px; min-width: 30px; height: 30px; border-radius: 99px; background: var(--mangue); color: var(--encre); font-family: var(--titre); font-weight: 800; font-size: 16px; display: grid; place-items: center; padding: 0 8px; }
+  .ligne-panier { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--trait); }
+  .ligne-panier .pastille-nom { width: 38px; height: 38px; font-size: 16px; border-radius: 11px; grid-row: span 2; }
+  .ligne-panier .nom { font-weight: 700; }
+  .ligne-panier .mt { font-family: var(--titre); font-weight: 700; font-size: 17px; text-align: right; }
+  .ligne-panier .bas { grid-column: 2 / 4; display: flex; align-items: center; gap: 8px; }
+  .mini { display: flex; align-items: center; gap: 6px; }
+  .mini button { width: 40px; height: 40px; border: 0; border-radius: 11px; background: var(--indigo-pale); color: var(--indigo); font-size: 22px; font-weight: 700; cursor: pointer; }
+  .mini span { min-width: 26px; text-align: center; font-family: var(--titre); font-weight: 800; font-size: 19px; }
+  .ligne-panier input { width: 96px; padding: 8px 10px; font-size: 15px; border-radius: 10px; margin-left: auto; }
+  .ligne-panier .x { font-size: 13px; color: var(--gris); }
+  .calc { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 1px 0 var(--trait); }
+  .calc .ecr { background: var(--encre); color: #fff; border-radius: 16px; padding: 14px 16px; text-align: right; min-height: 104px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .calc .ecr small { color: #AEB4D6; font-size: 17px; min-height: 22px; overflow-wrap: anywhere; }
+  .calc .ecr b { font-family: var(--titre); font-weight: 800; font-size: 44px; letter-spacing: -.02em; overflow-wrap: anywhere; line-height: 1.1; }
+  .touches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .touches button { border: 0; border-radius: 16px; min-height: 62px; font-family: var(--titre); font-size: 26px; font-weight: 700; background: var(--fond); color: var(--encre); cursor: pointer; }
+  .touches .op { background: var(--indigo-pale); color: var(--indigo); }
+  .touches .fn { background: var(--piment-pale); color: var(--piment); font-size: 20px; }
+  .touches .eg { background: var(--mangue); grid-row: span 2; }
+  .touches .zero { grid-column: span 2; }
   .lien { border: 0; background: none; color: var(--indigo); font-weight: 700; font-size: 15px; cursor: pointer; padding: 6px 2px; }
   .alerte { background: var(--mangue-pale); color: #7A4800; padding: 11px 14px; border-radius: 12px; font-size: 15px; margin-top: 12px; }
 
@@ -267,6 +301,19 @@
   </section>
 
   <!-- BILAN -->
+  <section class="ecran" id="ecran-calcul">
+    <div class="calc">
+      <div class="ecr" aria-live="polite"><small id="c-hist"></small><b id="c-aff">0</b></div>
+      <div class="touches">
+        <button class="fn" data-c="C">C</button><button class="fn" data-c="back" aria-label="Effacer un chiffre">⌫</button><button class="op" data-c="/" aria-label="Diviser">÷</button><button class="op" data-c="*" aria-label="Multiplier">×</button>
+        <button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button class="op" data-c="-" aria-label="Moins">−</button>
+        <button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button class="op" data-c="+" aria-label="Plus">+</button>
+        <button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button><button class="eg" data-c="=" aria-label="Égal">=</button>
+        <button class="zero" data-c="0">0</button><button data-c="00">00</button>
+      </div>
+    </div>
+  </section>
+
   <section class="ecran" id="ecran-bilan">
     <div class="ticket">
       <div class="haut"><span>Total encaissé</span><span id="b-libelle"></span></div>
@@ -331,16 +378,21 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>
     Articles
   </button>
+  <button data-ecran="calcul">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>
+    Calcul
+  </button>
   <button data-ecran="bilan">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 6v12"/></svg>
     Bilan
   </button>
   <button data-ecran="plus">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-    Sauvegarde
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h4"/><path d="M12 12h8"/><circle cx="10" cy="12" r="2"/><path d="M4 18h12"/><path d="M20 18h0"/><circle cx="18" cy="18" r="2"/></svg>
+    Réglages
   </button>
 </nav>
 
+<button class="panier-barre" id="panier-barre" hidden></button>
 <div class="voile" id="voile"></div>
 <div class="feuille" id="feuille" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -444,6 +496,7 @@ function tout() {
   if (ecran === "articles") ecranArticles();
   if (ecran === "bilan") ecranBilan();
   if (ecran === "plus") ecranPlus();
+  barrePanier();
 }
 
 /* ---------- VENDEURS ---------- */
@@ -511,12 +564,12 @@ function ecranVendre() {
     zone.innerHTML = `<div class="bloc vide-msg" style="grid-column:1/-1">Aucun article ne s'appelle comme ça.</div>`;
   } else {
     zone.innerHTML = liste.map(a => `
-      <button class="article ${a.stock <= 0 ? "epuise" : ""}" data-id="${a.id}" aria-label="Vendre ${esc(a.nom)}">
-        ${pastille(a.nom)}
+      <button class="article ${a.stock <= 0 ? "epuise" : ""}" data-id="${a.id}" aria-label="Ajouter ${esc(a.nom)} au panier">
+        ${pastille(a.nom)}${qteDansPanier(a.id) ? `<span class="dans-panier">${qteDansPanier(a.id)}</span>` : ""}
         <div class="nom">${esc(a.nom)}</div>
         <div class="pied"><span class="prix">${argent(a.prix)}</span>${etiquetteStock(a)}</div>
       </button>`).join("");
-    zone.querySelectorAll(".article").forEach(b => b.addEventListener("click", () => fenetreVente(b.dataset.id)));
+    zone.querySelectorAll(".article").forEach(b => b.addEventListener("click", () => ajouterAuPanier(b.dataset.id)));
   }
 
   const aujourd = jourCle(new Date());
@@ -538,69 +591,103 @@ function ecranVendre() {
   $("#v-ventes-jour").querySelectorAll("[data-annuler]").forEach(b => b.addEventListener("click", () => annulerVente(b.dataset.annuler)));
 }
 
-function fenetreVente(aid) {
-  const a = articleDe(aid);
-  ouvrir(`
-    <div class="tete">${pastille(a.nom)}<div><h3>${esc(a.nom)}</h3><div class="info">${a.stock} en stock, ${argent(a.prix)} l'unité</div></div></div>
-    <label for="f-qte">Combien ?</label>
-    <div class="compteur">
-      <button type="button" id="f-moins" aria-label="Un de moins">−</button>
-      <input id="f-qte" type="number" inputmode="numeric" min="1" value="1">
-      <button type="button" id="f-plus" aria-label="Un de plus">+</button>
-    </div>
-    <label for="f-prix">Prix de l'unité (F)</label>
-    <input id="f-prix" type="number" inputmode="numeric" min="0" value="${a.prix}">
-    <div class="total-vente"><span>À encaisser</span><b id="f-total"></b></div>
-    <div class="monnaie">
-      <div class="tete-m"><span>Le client donne (touche chaque billet)</span><button type="button" class="lien" id="f-effacer" hidden>Effacer</button></div>
-      <div class="billets">
-        <button type="button" data-billet="500">500</button><button type="button" data-billet="1000">1 000</button>
-        <button type="button" data-billet="2000">2 000</button><button type="button" data-billet="5000">5 000</button>
-        <button type="button" data-billet="10000">10 000</button>
-      </div>
-      <input id="f-recu" type="number" inputmode="numeric" min="0" placeholder="Ou tape le montant reçu" aria-label="Montant reçu du client">
-      <div id="f-rendu"></div>
-    </div>
-    <div id="f-alerte"></div>
-    <div class="rangee">
-      <button class="btn clair" id="f-annuler">Fermer</button>
-      <button class="btn" id="f-valider">Encaisser</button>
-    </div>`, f => {
-    const qte = f.querySelector("#f-qte"), prix = f.querySelector("#f-prix");
-    const maj = () => {
-      const q = parseInt(qte.value, 10) || 0, p = parseFloat(prix.value) || 0;
-      f.querySelector("#f-total").textContent = argent(q * p);
-      f.querySelector("#f-valider").textContent = q >= 1 ? `Encaisser ${argent(q * p)}` : "Encaisser";
-      f.querySelector("#f-alerte").innerHTML = q > a.stock
-        ? `<div class="alerte">Il n'en reste que ${a.stock} d'après l'appli. La vente sera notée quand même : pense à corriger le stock dans Articles.</div>` : "";
-      f.querySelector("#f-valider").disabled = q < 1;
-      const recu = parseFloat(recuEl.value);
-      f.querySelector("#f-effacer").hidden = !(recu > 0);
-      const z = f.querySelector("#f-rendu");
-      if (!(recu > 0)) z.innerHTML = "";
-      else if (recu >= q * p) z.innerHTML = `<div class="rendu"><span>À rendre</span><b>${argent(recu - q * p)}</b></div>`;
-      else z.innerHTML = `<div class="rendu manque"><span>Il manque</span><b>${argent(q * p - recu)}</b></div>`;
+/* ---------- PANIER ---------- */
+let panier = [];   // [{articleId, qte, prix}]
+try { panier = JSON.parse(localStorage.getItem("caisse-panier") || "[]"); } catch (e) { panier = []; }
+const garderPanier = () => localStorage.setItem("caisse-panier", JSON.stringify(panier));
+const qteDansPanier = aid => (panier.find(l => l.articleId === aid) || {}).qte || 0;
+const totalPanier = () => panier.reduce((s, l) => s + l.qte * l.prix, 0);
+function ajouterAuPanier(aid) {
+  const a = articleDe(aid), l = panier.find(x => x.articleId === aid);
+  if (l) l.qte++; else panier.push({ articleId: aid, qte: 1, prix: a.prix });
+  garderPanier(); ecranVendre(); barrePanier();
+  toast(`+1 ${a.nom}`);
+}
+function barrePanier() {
+  const b = $("#panier-barre");
+  panier = panier.filter(l => articleDe(l.articleId));
+  const n = panier.reduce((s, l) => s + l.qte, 0);
+  b.hidden = !(n > 0 && ecran === "vendre");
+  b.innerHTML = `<span class="g"><small>Panier : ${pluriel(n, "article")}</small><b>${argent(totalPanier())}</b></span><span class="go">Encaisser</span>`;
+}
+$("#panier-barre").addEventListener("click", fenetrePanier);
+
+function fenetrePanier() {
+  let recu = "";
+  ouvrir(`<h3>Panier</h3><div id="f-lignes"></div>
+    <div class="total-vente"><span>Total à encaisser</span><b id="f-total"></b></div>
+    <label style="margin-top:18px">Le client donne</label>
+    <div class="recu-aff"><span>Reçu</span><b id="f-recu">—</b></div>
+    <div class="pieces">${[100, 200, 500, 1000, 2000, 5000, 10000].map(v => `<button type="button" data-plus="${v}">+${nombre(v)}</button>`).join("")}</div>
+    <div class="pave">${["1","2","3","4","5","6","7","8","9","C","0","back"].map(k => `<button type="button" data-k="${k}" class="${k === "C" || k === "back" ? "fn" : ""}" ${k === "back" ? 'aria-label="Effacer un chiffre"' : ""}>${k === "back" ? "⌫" : k}</button>`).join("")}</div>
+    <div id="f-rendu"></div><div id="f-alerte"></div>
+    <div class="rangee"><button class="btn clair" id="f-vider">Vider</button><button class="btn" id="f-valider" style="flex:1"></button></div>`, f => {
+    const dessiner = () => {
+      if (!panier.length) { fermer(); tout(); return; }
+      f.querySelector("#f-lignes").innerHTML = panier.map((l, i) => { const a = articleDe(l.articleId); return `
+        <div class="ligne-panier">${pastille(a.nom)}<div class="nom">${esc(a.nom)}</div><div class="mt">${argent(l.qte * l.prix)}</div>
+          <div class="bas"><div class="mini"><button type="button" data-moins="${i}" aria-label="Un de moins">−</button><span>${l.qte}</span><button type="button" data-plus1="${i}" aria-label="Un de plus">+</button></div>
+          <span class="x">×</span><input type="number" inputmode="numeric" min="0" value="${l.prix}" data-prix="${i}" aria-label="Prix de l'unité pour ${esc(a.nom)}"></div></div>`; }).join("");
+      f.querySelectorAll("[data-moins]").forEach(b => b.onclick = () => { const l = panier[b.dataset.moins]; l.qte--; if (l.qte < 1) panier.splice(b.dataset.moins, 1); garderPanier(); dessiner(); });
+      f.querySelectorAll("[data-plus1]").forEach(b => b.onclick = () => { panier[b.dataset.plus1].qte++; garderPanier(); dessiner(); });
+      f.querySelectorAll("[data-prix]").forEach(inp => inp.oninput = () => { panier[inp.dataset.prix].prix = parseFloat(inp.value) || 0; garderPanier(); chiffres(); 
+        inp.closest(".ligne-panier").querySelector(".mt").textContent = argent(panier[inp.dataset.prix].qte * panier[inp.dataset.prix].prix); });
+      chiffres();
     };
-    const recuEl = f.querySelector("#f-recu");
-    recuEl.oninput = maj;
-    f.querySelectorAll("[data-billet]").forEach(b => b.onclick = () => { recuEl.value = (parseFloat(recuEl.value) || 0) + Number(b.dataset.billet); maj(); });
-    f.querySelector("#f-effacer").onclick = () => { recuEl.value = ""; maj(); };
-    f.querySelector("#f-moins").onclick = () => { qte.value = Math.max(1, (parseInt(qte.value, 10) || 1) - 1); maj(); };
-    f.querySelector("#f-plus").onclick = () => { qte.value = (parseInt(qte.value, 10) || 0) + 1; maj(); };
-    qte.oninput = maj; prix.oninput = maj;
-    f.querySelector("#f-annuler").onclick = fermer;
+    const chiffres = () => {
+      const t = totalPanier(), r = parseInt(recu, 10);
+      f.querySelector("#f-total").textContent = argent(t);
+      f.querySelector("#f-recu").textContent = recu ? argent(r) : "—";
+      f.querySelector("#f-valider").textContent = `Encaisser ${argent(t)}`;
+      f.querySelector("#f-rendu").innerHTML = !recu ? "" : r >= t
+        ? `<div class="rendu"><span>À rendre</span><b>${argent(r - t)}</b></div>`
+        : `<div class="rendu manque"><span>Il manque</span><b>${argent(t - r)}</b></div>`;
+      const trop = panier.filter(l => l.qte > articleDe(l.articleId).stock).map(l => articleDe(l.articleId).nom);
+      f.querySelector("#f-alerte").innerHTML = trop.length ? `<div class="alerte">Stock trop bas d'après l'appli pour : ${trop.map(esc).join(", ")}. La vente sera notée quand même : pense à corriger le stock.</div>` : "";
+    };
+    f.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === "C") recu = ""; else if (k === "back") recu = recu.slice(0, -1); else if (recu.length < 9) recu = (recu + k).replace(/^0+/, "");
+      chiffres();
+    });
+    f.querySelectorAll("[data-plus]").forEach(b => b.onclick = () => { recu = String((parseInt(recu, 10) || 0) + Number(b.dataset.plus)); chiffres(); });
+    f.querySelector("#f-vider").onclick = () => { panier = []; garderPanier(); fermer(); tout(); };
     f.querySelector("#f-valider").onclick = () => {
-      const q = parseInt(qte.value, 10), p = parseFloat(prix.value) || 0;
-      if (!(q >= 1)) return;
-      a.stock -= q;
-      const vd = vendeurDe(D.vendeurActuel);
-      D.ventes.push({ id: nouvelId(), date: new Date().toISOString(), articleId: a.id, nom: a.nom, qte: q, prixUnit: p, total: q * p, vendeurId: vd ? vd.id : null, vendeurNom: vd ? vd.nom : null });
-      enregistrer(); fermer(); $("#v-recherche").value = ""; tout();
-      toast(`Encaissé : ${q} × ${a.nom}, ${argent(q * p)}`);
+      const t = totalPanier(), r = parseInt(recu, 10), vd = vendeurDe(D.vendeurActuel), quand = new Date().toISOString(), pid = nouvelId();
+      panier.forEach(l => {
+        const a = articleDe(l.articleId); a.stock -= l.qte;
+        D.ventes.push({ id: nouvelId(), date: quand, panierId: pid, articleId: a.id, nom: a.nom, qte: l.qte, prixUnit: l.prix, total: l.qte * l.prix, vendeurId: vd ? vd.id : null, vendeurNom: vd ? vd.nom : null });
+      });
+      panier = []; garderPanier(); enregistrer(); fermer(); $("#v-recherche").value = ""; tout();
+      toast(`Encaissé : ${argent(t)}${r >= t ? `, rendre ${argent(r - t)}` : ""}`);
     };
-    maj();
+    dessiner();
   });
 }
+
+/* ---------- CALCULATRICE ---------- */
+const C = { aff: "0", acc: null, op: null, neuf: true, hist: "" };
+const SYMB = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+const fmtCalc = x => { if (!isFinite(x)) return "Erreur"; const r = Math.round(x * 100) / 100; return String(r).replace(".", ","); };
+const lire = s => parseFloat(String(s).replace(",", "."));
+function calculer(a, op, b) { return op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : b === 0 ? NaN : a / b; }
+function toucheCalc(k) {
+  if (/^\d+$/.test(k)) {
+    if (C.neuf || C.aff === "0" || C.aff === "Erreur") { C.aff = k === "00" ? "0" : k; C.neuf = false; }
+    else if (C.aff.replace(/\D/g, "").length < 12) C.aff += k;
+  } else if (k === "C") { Object.assign(C, { aff: "0", acc: null, op: null, neuf: true, hist: "" }); }
+  else if (k === "back") { if (!C.neuf) C.aff = C.aff.length > 1 ? C.aff.slice(0, -1) : "0"; }
+  else if (k === "=") {
+    if (C.op !== null) { const b = lire(C.aff); C.hist = `${fmtCalc(C.acc)} ${SYMB[C.op]} ${fmtCalc(b)} =`; C.aff = fmtCalc(calculer(C.acc, C.op, b)); C.acc = null; C.op = null; C.neuf = true; }
+  } else {
+    if (C.op !== null && !C.neuf) C.acc = calculer(C.acc, C.op, lire(C.aff)); else if (C.op === null) C.acc = lire(C.aff);
+    C.op = k; C.neuf = true; C.hist = `${fmtCalc(C.acc)} ${SYMB[k]}`; C.aff = fmtCalc(C.acc);
+  }
+  const n = lire(C.aff);
+  $("#c-aff").textContent = C.aff === "Erreur" || !isFinite(n) ? C.aff : (C.aff.includes(",") ? C.aff : nombre(n));
+  $("#c-hist").textContent = C.hist;
+}
+document.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => toucheCalc(b.dataset.c)));
 
 function annulerVente(vid) {
   const v = D.ventes.find(x => x.id === vid);
